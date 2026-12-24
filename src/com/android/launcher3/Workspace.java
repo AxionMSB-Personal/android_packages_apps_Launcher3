@@ -3049,7 +3049,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
     private boolean shouldUseHotseatAsDropLayout(DragObject dragObject) {
         Hotseat hotseat = mLauncher.getHotseat();
-        if (hotseat == null || !hotseat.isValidDropTarget(dragObject)) {
+        if (!mLauncher.getDeviceProfile().isHotseatEnabled()
+                || hotseat == null || !hotseat.isValidDropTarget(dragObject)) {
             return false;
         }
         getViewBoundsRelativeToWorkspace(hotseat.getShortcutsAndWidgets(), mTempRect);

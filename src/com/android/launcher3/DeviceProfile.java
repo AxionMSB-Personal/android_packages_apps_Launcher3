@@ -129,6 +129,7 @@ public class DeviceProfile {
     // Hotseat
     private HotseatProfile mHotseatProfile;
 
+    private boolean mIsHotseatEnabled;
     private boolean mIsHotseatQsbEnabled;
 
     private SysuiProfile mSysuiProfile;
@@ -184,6 +185,7 @@ public class DeviceProfile {
         );
         mHotseatProfile = new HotseatProfile(false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, false);
+        mIsHotseatEnabled = true;
         mIsHotseatQsbEnabled = false;
         mTaskbarProfile = new TaskbarProfile(0, 0, 0, 0, 0, false, false, false);
         mFolderProfile = new FolderProfile(0, 0, 0, 0, 0, new Point(), 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -240,6 +242,7 @@ public class DeviceProfile {
                         : Configuration.ORIENTATION_PORTRAIT,
                 mDeviceProperties.createWindowBounds());
 
+        mIsHotseatEnabled = shouldEnableHotseat(context);
         mIsHotseatQsbEnabled = OseWidgetManager.isSearchBarEnabled(context);
 
         final Resources res = context.getResources();
@@ -671,6 +674,9 @@ public class DeviceProfile {
      * bottom of the screen.
      */
     private int getVerticalHotseatLastItemBottomOffset(Context context) {
+        if (!mIsHotseatEnabled) {
+            return mDeviceProperties.getInsets().bottom;
+        }
         Rect hotseatBarPadding = getHotseatLayoutPadding(context);
         int cellHeight = calculateCellHeight(
                 mDeviceProperties.getHeightPx()
@@ -810,6 +816,7 @@ public class DeviceProfile {
 
     /** Returns whether hotseat or QSB should be adjusted for the bubble bar. */
     public boolean shouldAdjustHotseatOrQsbForBubbleBar(Context context) {
+        if (!mIsHotseatEnabled && !isHotseatQsbEnabled()) return false;
         // only need to adjust if QSB is on top of the hotseat and there's not enough space for the
         // bubble bar to either side of the hotseat.
         if (mHotseatProfile.isQsbInline()) return false;
@@ -1048,6 +1055,23 @@ public class DeviceProfile {
         }
     }
 
+    public boolean isHotseatEnabled() {
+        return mIsHotseatEnabled;
+    }
+
+    public boolean updateHotseatEnabled(Context context) {
+        boolean enabled = shouldEnableHotseat(context);
+        if (mIsHotseatEnabled == enabled) {
+            return false;
+        }
+        mIsHotseatEnabled = enabled;
+        return true;
+    }
+
+    private boolean shouldEnableHotseat(Context context) {
+        return LauncherPrefs.get(context).get(LauncherPrefsExt.WORKSPACE_SHOW_DOCK);
+    }
+
     public boolean isHotseatQsbEnabled() {
         return mIsHotseatQsbEnabled;
     }
@@ -1073,6 +1097,11 @@ public class DeviceProfile {
      * Returns the number of pixels the hotseat is translated from the bottom of the screen.
      */
     public int getHotseatBarBottomPadding() {
+        if (!mIsHotseatEnabled) {
+            return isHotseatQsbEnabled()
+                    ? mHotseatProfile.getBarBottomSpacePx()
+                    : mDeviceProperties.getInsets().bottom;
+        }
         // QSB on top or inline
         if (mDeviceProperties.getTaskbarConfiguration().isTaskbarPresent()
                 || mHotseatProfile.isQsbInline()) {

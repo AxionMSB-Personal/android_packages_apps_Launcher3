@@ -25,7 +25,9 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -72,11 +74,13 @@ public class Hotseat extends CellLayout implements Insettable {
     public static final int ALPHA_CHANNEL_PREVIEW_RENDERER = 1;
     public static final int ALPHA_CHANNEL_TASKBAR_STASH = 2;
     public static final int ALPHA_CHANNEL_ASSISTANT_VISIBILITY = 3;
-    public static final int ALPHA_CHANNEL_CHANNELS_COUNT = 4;
+    public static final int ALPHA_CHANNEL_DOCK_VISIBILITY = 4;
+    public static final int ALPHA_CHANNEL_CHANNELS_COUNT = 5;
 
     @Retention(RetentionPolicy.RUNTIME)
     @IntDef({ALPHA_CHANNEL_TASKBAR_ALIGNMENT, ALPHA_CHANNEL_PREVIEW_RENDERER,
-            ALPHA_CHANNEL_TASKBAR_STASH, ALPHA_CHANNEL_ASSISTANT_VISIBILITY})
+            ALPHA_CHANNEL_TASKBAR_STASH, ALPHA_CHANNEL_ASSISTANT_VISIBILITY,
+            ALPHA_CHANNEL_DOCK_VISIBILITY})
     public @interface HotseatQsbAlphaId {
     }
 
@@ -108,6 +112,7 @@ public class Hotseat extends CellLayout implements Insettable {
 
     private final AxBackdropBlurSurface mDockBlurSurface;
     private final Paint mDockFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mDockBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mDockBounds = new RectF();
     private boolean mDockPrefsRegistered;
     private boolean mDockStyleInitialized;
@@ -115,10 +120,15 @@ public class Hotseat extends CellLayout implements Insettable {
     private boolean mSearchBarEnabled;
     private boolean mDockEnabled;
     private boolean mDockBlurred;
+    private boolean mDockBorderEnabled;
     private float mDockRadiusPx;
     private int mDockBlurTintColor;
     private int mDockSolidColor;
     private final LauncherPrefChangeListener mDockPrefListener = key -> {
+        if (LauncherPrefsExt.WORKSPACE_SHOW_DOCK.getSharedPrefKey().equals(key)) {
+            refreshDockLayout();
+            return;
+        }
         refreshDockStyle();
         if (LauncherPrefsExt.DOCK_BG_ENABLED.getSharedPrefKey().equals(key)) {
             setInsets(mInsets);
@@ -165,9 +175,12 @@ public class Hotseat extends CellLayout implements Insettable {
                 LauncherPrefsExt.DOCK_BG_MATCH_DRAWER,
                 LauncherPrefsExt.DOCK_BG_COLOR,
                 LauncherPrefsExt.DOCK_BG_OPACITY,
-                LauncherPrefsExt.DOCK_BG_RADIUS);
+                LauncherPrefsExt.DOCK_BG_RADIUS,
+                LauncherPrefsExt.WORKSPACE_SHOW_DOCK,
+                LauncherPrefsExt.WORKSPACE_DOCK_BORDER);
         mDockPrefsRegistered = true;
         refreshDockStyle();
+        applyDockVisibility(mActivity.getDeviceProfile());
     }
 
     @Override
@@ -182,10 +195,45 @@ public class Hotseat extends CellLayout implements Insettable {
                     LauncherPrefsExt.DOCK_BG_MATCH_DRAWER,
                     LauncherPrefsExt.DOCK_BG_COLOR,
                     LauncherPrefsExt.DOCK_BG_OPACITY,
-                    LauncherPrefsExt.DOCK_BG_RADIUS);
+                    LauncherPrefsExt.DOCK_BG_RADIUS,
+                    LauncherPrefsExt.WORKSPACE_SHOW_DOCK,
+                    LauncherPrefsExt.WORKSPACE_DOCK_BORDER);
             mDockPrefsRegistered = false;
         }
         mDockBlurSurface.release();
+    }
+
+    private void applyDockVisibility(DeviceProfile grid) {
+        boolean showDock = grid.isHotseatEnabled();
+        mIconsAlphaChannels.setUpdateVisibility(showDock);
+        setIconsAlpha(showDock ? 1f : 0f, ALPHA_CHANNEL_DOCK_VISIBILITY);
+        ShortcutAndWidgetContainer icons = getShortcutsAndWidgets();
+        if (icons == null) {
+            return;
+        }
+        if (!showDock) {
+            icons.setVisibility(View.GONE);
+            mDockBlurSurface.release();
+        } else if (icons.getVisibility() == View.GONE) {
+            icons.setVisibility(icons.getAlpha() > 0f ? View.VISIBLE : View.INVISIBLE);
+        }
+    }
+
+    private void refreshDockLayout() {
+        DeviceProfile dp = mActivity.getDeviceProfile();
+        boolean changed = dp.updateHotseatEnabled(getContext());
+        applyDockVisibility(dp);
+        if (changed) {
+            View rootView = mActivity.getRootView();
+            if (rootView instanceof LauncherRootView launcherRootView) {
+                launcherRootView.dispatchInsets();
+            } else {
+                setInsets(mInsets);
+            }
+            mActivity.dispatchDeviceProfileChanged();
+        }
+        requestLayout();
+        invalidate();
     }
 
     /** Provides translation X for hotseat icons for the channel. */
@@ -262,6 +310,7 @@ public class Hotseat extends CellLayout implements Insettable {
         } else {
             setGridSize(dp.getHotseatProfile().getNumShownIcons(), 1);
         }
+        applyDockVisibility(dp);
     }
 
     /**
@@ -337,6 +386,8 @@ public class Hotseat extends CellLayout implements Insettable {
         mInsets.set(insets);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getLayoutParams();
         DeviceProfile grid = mActivity.getDeviceProfile();
+        grid.updateHotseatEnabled(getContext());
+        applyDockVisibility(grid);
         grid.updateHotseatQsbEnabled(getContext());
         int extraQsbTopInset = 0;
 
@@ -523,6 +574,7 @@ public class Hotseat extends CellLayout implements Insettable {
             refreshDockStyle();
         }
         if (!mDockEnabled) return;
+        if (!mActivity.getDeviceProfile().isHotseatEnabled()) return;
         if (mDockBounds.isEmpty()) return;
         if (mActivity.getDeviceProfile().isVerticalBarLayout()) return;
 
@@ -540,6 +592,23 @@ public class Hotseat extends CellLayout implements Insettable {
         }
         mDockFillPaint.setColor(drewBlur ? mDockBlurTintColor : mDockSolidColor);
         canvas.drawRoundRect(mDockBounds, radius, radius, mDockFillPaint);
+
+        if (mDockBorderEnabled) {
+            float strokeWidth = Math.max(1f, getResources().getDisplayMetrics().density);
+            float halfStroke = strokeWidth * 0.5f;
+            boolean isNight = (getResources().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            int outlineBase = isNight ? Color.WHITE : Color.BLACK;
+            int fillAlpha = Color.alpha(mDockFillPaint.getColor());
+            int outlineAlpha = Math.round(fillAlpha * (isNight ? 0.22f : 0.13f));
+            mDockBorderPaint.setStyle(Paint.Style.STROKE);
+            mDockBorderPaint.setStrokeWidth(strokeWidth);
+            mDockBorderPaint.setColor(ColorUtils.setAlphaComponent(outlineBase, outlineAlpha));
+            float strokeRadius = Math.max(0f, radius - halfStroke);
+            mDockBounds.inset(halfStroke, halfStroke);
+            canvas.drawRoundRect(mDockBounds, strokeRadius, strokeRadius, mDockBorderPaint);
+            mDockBounds.inset(-halfStroke, -halfStroke);
+        }
     }
 
     private void refreshDockStyle() {
@@ -549,6 +618,8 @@ public class Hotseat extends CellLayout implements Insettable {
         mDockRadiusPx = DockBackgroundStyle.cornerRadiusPx(context);
         mDockBlurTintColor = DockBackgroundStyle.blurTintColor(context);
         mDockSolidColor = DockBackgroundStyle.solidColor(context);
+        mDockBorderEnabled = LauncherPrefs.get(context)
+                .get(LauncherPrefsExt.WORKSPACE_DOCK_BORDER);
         mDockStyleInitialized = true;
     }
 
@@ -670,7 +741,9 @@ public class Hotseat extends CellLayout implements Insettable {
                 "mIconsAlphaChannels",
                 "ALPHA_CHANNEL_TASKBAR_ALIGNMENT",
                 "ALPHA_CHANNEL_PREVIEW_RENDERER",
-                "ALPHA_CHANNEL_TASKBAR_STASH");
+                "ALPHA_CHANNEL_TASKBAR_STASH",
+                "ALPHA_CHANNEL_ASSISTANT_VISIBILITY",
+                "ALPHA_CHANNEL_DOCK_VISIBILITY");
         if (mQsbAlphaChannels != null) {
             mQsbAlphaChannels.dump(
                     prefix + "\t",
@@ -678,7 +751,9 @@ public class Hotseat extends CellLayout implements Insettable {
                     "mQsbAlphaChannels",
                     "ALPHA_CHANNEL_TASKBAR_ALIGNMENT",
                     "ALPHA_CHANNEL_PREVIEW_RENDERER",
-                    "ALPHA_CHANNEL_TASKBAR_STASH"
+                    "ALPHA_CHANNEL_TASKBAR_STASH",
+                    "ALPHA_CHANNEL_ASSISTANT_VISIBILITY",
+                    "ALPHA_CHANNEL_DOCK_VISIBILITY"
             );
         }
     }
