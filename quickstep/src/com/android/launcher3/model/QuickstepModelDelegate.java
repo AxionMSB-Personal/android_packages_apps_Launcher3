@@ -66,6 +66,9 @@ import javax.inject.Named;
  */
 public class QuickstepModelDelegate extends ModelDelegate {
 
+    private static final int NUM_OF_RECOMMENDED_WIDGETS_PREDICATION = 20;
+    private static final int MAX_ALL_APPS_PREDICTION_TARGETS = 12;
+
     private static final boolean IS_DEBUG = false;
     private static final String TAG = "QuickstepModelDelegate";
 
@@ -111,7 +114,9 @@ public class QuickstepModelDelegate extends ModelDelegate {
     public void loadAndAddExtraModelItems(@NonNull IntSparseArrayMap<ItemInfo> outLoadedItems) {
         loadAndBindPredictedItems(
                 mIDP.numDatabaseHotseatIcons, mHotseatPredictionState, outLoadedItems);
-        loadAndBindPredictedItems(mIDP.numDatabaseAllAppsColumns, mAllPredictionAppsState,
+        loadAndBindPredictedItems(
+                Math.max(MAX_ALL_APPS_PREDICTION_TARGETS, mIDP.numDatabaseAllAppsColumns),
+                mAllPredictionAppsState,
                 outLoadedItems);
     }
 
@@ -165,6 +170,7 @@ public class QuickstepModelDelegate extends ModelDelegate {
         }
 
         registerSnapshotLoggingCallback();
+        MODEL_EXECUTOR.post(() -> mAllPredictionAppsState.requestPredictionUpdate(false));
     }
 
     protected void additionalSnapshotEvents(InstanceId snapshotInstanceId){}
@@ -237,6 +243,10 @@ public class QuickstepModelDelegate extends ModelDelegate {
         mAllPredictionAppsState.requestPredictionUpdate();
     }
 
+    public void refreshAllAppsPredictions() {
+        mAllPredictionAppsState.requestPredictionUpdate(/* throttled= */ true);
+    }
+
     @WorkerThread
     @Override
     public void destroy() {
@@ -268,7 +278,9 @@ public class QuickstepModelDelegate extends ModelDelegate {
         mAllPredictionAppsState.registerPredictor(mContext,
                 new AppPredictionContext.Builder(mContext)
                     .setUiSurface("home")
-                    .setPredictedTargetCount(mIDP.numDatabaseAllAppsColumns)
+                    .setPredictedTargetCount(
+                            Math.max(MAX_ALL_APPS_PREDICTION_TARGETS,
+                                    mIDP.numDatabaseAllAppsColumns))
                     .build(),
                 mModel,
                 PredictionUpdateTask::new);
