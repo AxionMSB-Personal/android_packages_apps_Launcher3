@@ -37,7 +37,7 @@ internal fun HomeScreen(
     val showRotation = remember { shouldShowRotationPreference(activity) }
     val googleSearchVisible = rememberPackageEnabled(SEARCH_PACKAGE)
     val showDock = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_SHOW_DOCK)
-    val showDockBackground = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND)
+    val showDockBackground = rememberLauncherPreference(LauncherPrefsExt.DOCK_BG_ENABLED)
     PreferenceGroup(title = stringResource(R.string.home_settings_layout_category)) {
         item {
             CategoryPreference(
@@ -58,7 +58,7 @@ internal fun HomeScreen(
         if (showDock.value) {
             item {
                 BooleanPreference(
-                    item = LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND,
+                    item = LauncherPrefsExt.DOCK_BG_ENABLED,
                     titleRes = R.string.home_dock_background_title,
                     summaryRes = R.string.home_dock_background_summary,
                 )

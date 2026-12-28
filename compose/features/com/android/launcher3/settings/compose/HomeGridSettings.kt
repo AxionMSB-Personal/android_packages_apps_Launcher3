@@ -206,7 +206,7 @@ internal fun rememberHomePreviewState(): HomePreviewState {
     val showSearchBar = rememberLauncherPreference(LauncherPrefsExt.HOTSEAT_SEARCH_BAR)
     val searchProvider = rememberLauncherPreference(LauncherPrefsExt.HOTSEAT_SEARCH_PROVIDER)
     val showDock = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_SHOW_DOCK)
-    val showDockBackground = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND)
+    val showDockBackground = rememberLauncherPreference(LauncherPrefsExt.DOCK_BG_ENABLED)
     val showDockBorder = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_DOCK_BORDER)
     val blurEnabled = rememberLauncherPreference(LauncherPrefsExt.LAUNCHER_BLUR_ENABLED)
     val previewColumns = if (!isTablet) {
