@@ -1152,7 +1152,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 lp.topMargin = 0;
                 lp.bottomMargin = getBottomSearchRestingMarginPx();
             } else {
-                lp.topMargin = grid.getDeviceProperties().isTablet()
+                lp.topMargin = grid.getDeviceProperties().isLargeScreen()
                         ? mInsets.top
                         : mDefaultSearchTopMarginPx;
                 lp.bottomMargin = 0;

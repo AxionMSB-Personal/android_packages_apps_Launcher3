@@ -213,7 +213,8 @@ public final class AxSmartDrawerAdapter {
 
         private void bindRow(ActivityContext activityContext, List<AppInfo> apps,
                 @Nullable View.OnFocusChangeListener focusListener) {
-            int maxCols = Math.max(1, activityContext.getDeviceProfile().numShownAllAppsColumns);
+            int maxCols = Math.max(1, activityContext.getDeviceProfile()
+                    .getAllAppsProfile().getNumShownAllAppsColumns());
             int rowHeight = dp(this, BIG_ICON_DP);
             mPreviewContainer.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             mPreviewContainer.setWeightSum(maxCols);
@@ -234,7 +235,7 @@ public final class AxSmartDrawerAdapter {
             icon.applyFromApplicationInfo(app);
             icon.setCenterVertically(false);
             icon.setCompoundDrawablePadding(0);
-            icon.setTextVisibility(false);
+            icon.setContainerTextVisibility(false);
             int verticalPadding = Math.max(0, (rowHeight - icon.getIconSize()) / 2);
             icon.setPadding(0, verticalPadding, 0, 0);
             icon.setOnClickListener(activityContext.getItemOnClickListener());
