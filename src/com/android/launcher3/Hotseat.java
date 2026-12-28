@@ -162,6 +162,7 @@ public class Hotseat extends CellLayout implements Insettable {
                 LauncherPrefsExt.DOCK_BG_ENABLED,
                 LauncherPrefsExt.DOCK_BG_STYLE,
                 LauncherPrefsExt.DOCK_BG_COLOR_SOURCE,
+                LauncherPrefsExt.DOCK_BG_MATCH_DRAWER,
                 LauncherPrefsExt.DOCK_BG_COLOR,
                 LauncherPrefsExt.DOCK_BG_OPACITY,
                 LauncherPrefsExt.DOCK_BG_RADIUS);
@@ -178,6 +179,7 @@ public class Hotseat extends CellLayout implements Insettable {
                     LauncherPrefsExt.DOCK_BG_ENABLED,
                     LauncherPrefsExt.DOCK_BG_STYLE,
                     LauncherPrefsExt.DOCK_BG_COLOR_SOURCE,
+                    LauncherPrefsExt.DOCK_BG_MATCH_DRAWER,
                     LauncherPrefsExt.DOCK_BG_COLOR,
                     LauncherPrefsExt.DOCK_BG_OPACITY,
                     LauncherPrefsExt.DOCK_BG_RADIUS);

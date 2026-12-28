@@ -116,6 +116,8 @@
     <string name="dock_background_color_title">Color</string>
     <string name="dock_background_color_monet">Follow system colors</string>
     <string name="dock_background_color_custom">Custom</string>
+    <string name="dock_background_match_drawer_title">Match All Apps background</string>
+    <string name="dock_background_match_drawer_summary">Use the same color as the All Apps drawer background</string>
     <string name="dock_background_custom_color_title">Custom color</string>
     <string name="dock_background_custom_color_summary">Tap to choose the dock color</string>
     <string name="dock_background_opacity_title">Background opacity</string>

@@ -84,6 +84,7 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
             dockAppearanceListener,
             LauncherPrefsExt.DOCK_BG_STYLE,
             LauncherPrefsExt.DOCK_BG_COLOR_SOURCE,
+            LauncherPrefsExt.DOCK_BG_MATCH_DRAWER,
             LauncherPrefsExt.DOCK_BG_COLOR,
             LauncherPrefsExt.DOCK_BG_OPACITY,
         )
@@ -117,6 +118,7 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
             dockAppearanceListener,
             LauncherPrefsExt.DOCK_BG_STYLE,
             LauncherPrefsExt.DOCK_BG_COLOR_SOURCE,
+            LauncherPrefsExt.DOCK_BG_MATCH_DRAWER,
             LauncherPrefsExt.DOCK_BG_COLOR,
             LauncherPrefsExt.DOCK_BG_OPACITY,
         )

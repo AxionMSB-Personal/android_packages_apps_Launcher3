@@ -493,6 +493,15 @@ private fun DockBackgroundSettings() {
                     },
                 )
             }
+            if (colorSourcePreference.value == DockBackgroundStyle.COLOR_SOURCE_MONET) {
+                item {
+                    BooleanPreference(
+                        item = LauncherPrefsExt.DOCK_BG_MATCH_DRAWER,
+                        titleRes = R.string.dock_background_match_drawer_title,
+                        summaryRes = R.string.dock_background_match_drawer_summary,
+                    )
+                }
+            }
             if (colorSourcePreference.value == DockBackgroundStyle.COLOR_SOURCE_CUSTOM) {
                 item {
                     ClickablePreference(

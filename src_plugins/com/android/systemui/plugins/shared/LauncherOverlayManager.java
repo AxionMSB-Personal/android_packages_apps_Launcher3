@@ -34,6 +34,20 @@ public interface LauncherOverlayManager {
 
     default void hideOverlay(int duration) { }
 
+    default void onDeviceProvideChanged() { }
+
+    default void onAttachedToWindow() { }
+
+    default void onDetachedFromWindow() { }
+
+    default void onActivityStarted() { }
+
+    default void onActivityResumed() { }
+
+    default void onActivityPaused() { }
+
+    default void onActivityStopped() { }
+
     default void onActivityDestroyed() { }
 
     default void onDisallowSwipeToMinusOnePage() {}

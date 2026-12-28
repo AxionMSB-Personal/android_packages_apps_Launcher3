@@ -640,6 +640,17 @@ public class Launcher extends StatefulActivity<LauncherState>
             mOverlayManager.onActivityDestroyed();
         }
         mOverlayManager = getDefaultOverlay();
+        if (getRootView().isAttachedToWindow()) {
+            mOverlayManager.onAttachedToWindow();
+        }
+    }
+
+    @Override
+    public void dispatchDeviceProfileChanged() {
+        super.dispatchDeviceProfileChanged();
+        if (mOverlayManager != null) {
+            mOverlayManager.onDeviceProvideChanged();
+        }
     }
 
     /**
@@ -981,6 +992,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     @Override
     protected void onStop() {
         super.onStop();
+        mOverlayManager.onActivityStopped();
         hideKeyboard();
         logStopAndResume(false /* isResume */);
         mAppWidgetHolder.setActivityStarted(false);
@@ -993,6 +1005,7 @@ public class Launcher extends StatefulActivity<LauncherState>
     protected void onStart() {
         TraceHelper.INSTANCE.beginSection(ON_START_EVT);
         super.onStart();
+        mOverlayManager.onActivityStarted();
         mAppWidgetHolder.setActivityStarted(true);
         TraceHelper.INSTANCE.endSection();
     }
@@ -1172,6 +1185,7 @@ public class Launcher extends StatefulActivity<LauncherState>
             mShakeDetector.start();
         }
 
+        mOverlayManager.onActivityResumed();
         applyWorkspaceStylePrefs();
 
         mLauncherUiState.setIsResumedActivity(true);
@@ -1189,6 +1203,7 @@ public class Launcher extends StatefulActivity<LauncherState>
         ItemInstallQueue.INSTANCE.get(this).pauseModelPush(FLAG_ACTIVITY_PAUSED);
 
         super.onPause();
+        mOverlayManager.onActivityPaused();
         mLauncherUiState.setIsResumedActivity(false);
         mDragController.cancelDrag();
         mLastTouchUpTime = -1;
@@ -1468,8 +1483,19 @@ public class Launcher extends StatefulActivity<LauncherState>
     private final ScreenOnListener mScreenOnListener = this::onScreenOnChanged;
 
     @Override
+    public void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (mOverlayManager != null) {
+            mOverlayManager.onAttachedToWindow();
+        }
+    }
+
+    @Override
     public void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        if (mOverlayManager != null) {
+            mOverlayManager.onDetachedFromWindow();
+        }
         closeContextMenu();
     }
 

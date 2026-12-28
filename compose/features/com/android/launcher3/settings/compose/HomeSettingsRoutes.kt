@@ -134,6 +134,7 @@ internal object HomeSettingsRoutes {
             KEY_DOCK_BG_ENABLED,
             KEY_DOCK_BG_STYLE,
             KEY_DOCK_BG_COLOR_SOURCE,
+            KEY_DOCK_BG_MATCH_DRAWER,
             KEY_DOCK_BG_COLOR,
             KEY_DOCK_BG_OPACITY,
             KEY_DOCK_BG_RADIUS,

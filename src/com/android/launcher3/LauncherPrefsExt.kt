@@ -164,6 +164,12 @@ object LauncherPrefsExt {
             com.android.launcher3.graphics.DockBackgroundStyle.COLOR_SOURCE_MONET,
             EncryptionType.SECURE_SETTINGS,
         )
+    @JvmField val DOCK_BG_MATCH_DRAWER =
+        backedUpItem(
+            "pref_dock_bg_match_drawer",
+            false,
+            EncryptionType.SECURE_SETTINGS,
+        )
     @JvmField val DOCK_BG_COLOR =
         backedUpItem("pref_dock_bg_color", 0, EncryptionType.SECURE_SETTINGS)
     @JvmField val DOCK_BG_OPACITY =
@@ -466,6 +472,7 @@ object LauncherPrefsExt {
         DOCK_BG_ENABLED,
         DOCK_BG_STYLE,
         DOCK_BG_COLOR_SOURCE,
+        DOCK_BG_MATCH_DRAWER,
         DOCK_BG_COLOR,
         DOCK_BG_OPACITY,
         DOCK_BG_RADIUS,

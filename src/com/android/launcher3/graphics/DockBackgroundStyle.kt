@@ -20,6 +20,7 @@ import android.graphics.Color
 import androidx.core.graphics.ColorUtils
 import com.android.axion.blur.AxBlurColors
 import com.android.launcher3.LauncherPrefsExt
+import com.android.launcher3.R
 import com.android.launcher3.Utilities
 import kotlin.math.roundToInt
 
@@ -53,6 +54,10 @@ object DockBackgroundStyle {
         LauncherPrefsExt.DOCK_BG_COLOR_SOURCE.get(context) == COLOR_SOURCE_CUSTOM
 
     @JvmStatic
+    fun matchesDrawer(context: Context): Boolean =
+        LauncherPrefsExt.DOCK_BG_MATCH_DRAWER.get(context)
+
+    @JvmStatic
     fun opacityPercent(context: Context): Int =
         Utilities.boundToRange(
             LauncherPrefsExt.DOCK_BG_OPACITY.get(context),
@@ -75,12 +80,20 @@ object DockBackgroundStyle {
     /** Color used for the tint drawn on top of the blurred dock surface. */
     @JvmStatic
     fun blurTintColor(context: Context): Int =
-        applyOpacity(baseColor(context, blurred = true), opacityPercent(context))
+        applyOpacity(
+            baseColor(context, blurred = true),
+            opacityPercent(context),
+            matchesDrawer(context),
+        )
 
     /** Color used when the dock surface is drawn solid (or when blur is unavailable). */
     @JvmStatic
     fun solidColor(context: Context): Int =
-        applyOpacity(baseColor(context, blurred = false), opacityPercent(context))
+        applyOpacity(
+            baseColor(context, blurred = false),
+            opacityPercent(context),
+            matchesDrawer(context),
+        )
 
     /** The opaque custom color, or a sensible fallback for the color picker. */
     @JvmStatic
@@ -93,6 +106,21 @@ object DockBackgroundStyle {
         if (isCustomColor(context)) {
             return customColorOrFallback(context)
         }
+        if (matchesDrawer(context)) {
+            return if (blurred) {
+                val layerFg = context.getColor(R.color.blur_shade_panel_fg)
+                val layerBg = context.getColor(R.color.blur_shade_panel_bg)
+                ColorUtils.compositeColors(layerFg, layerBg)
+            } else {
+                context.getColor(
+                    if (Utilities.isDarkTheme(context)) {
+                        android.R.color.system_accent2_800
+                    } else {
+                        android.R.color.system_accent2_200
+                    }
+                )
+            }
+        }
         return if (blurred) {
             AxBlurColors.surfaceEffect0(context)
         } else {
@@ -100,8 +128,12 @@ object DockBackgroundStyle {
         }
     }
 
-    private fun applyOpacity(color: Int, opacityPercent: Int): Int {
-        val alpha = (Color.alpha(color) * opacityPercent / 100f).roundToInt()
+    private fun applyOpacity(color: Int, opacityPercent: Int, matchDrawer: Boolean): Int {
+        val alpha = if (matchDrawer) {
+            (255 * opacityPercent / 100f).roundToInt()
+        } else {
+            (Color.alpha(color) * opacityPercent / 100f).roundToInt()
+        }
         return ColorUtils.setAlphaComponent(color, Utilities.boundToRange(alpha, 0, 255))
     }
 }

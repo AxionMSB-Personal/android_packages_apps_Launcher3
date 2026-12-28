@@ -437,6 +437,8 @@ public class DeviceProfile {
             );
         }
 
+        AxAllAppsDisplayPrefs.INSTANCE.get(context).applyToDeviceProfile(context, this);
+
         mBottomSheetProfile = BottomSheetProfile.Factory.createBottomSheetProfile(
                 getDeviceProperties(),
                 res,
