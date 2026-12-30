@@ -466,6 +466,12 @@ private fun DockBackgroundSettings() {
                 item = LauncherPrefsExt.DOCK_BG_ENABLED,
                 titleRes = R.string.dock_background_title,
                 summaryRes = R.string.dock_background_summary,
+                onChanged = { enabled ->
+                    if (enabled) {
+                        LauncherPrefs.get(context)
+                            .put(LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND, false)
+                    }
+                },
             )
         }
         if (enabled) {

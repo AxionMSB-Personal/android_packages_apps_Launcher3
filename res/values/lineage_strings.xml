@@ -114,9 +114,9 @@
     <string name="dock_search_bar_minimal">Minimal (opens app search)</string>
     <string name="dock_search_provider_settings_title">Provider settings</string>
     <string name="dock_search_provider_settings_summary">Configure the selected dock search widget</string>
-    <string name="home_settings_dock_background_category">Dock background</string>
-    <string name="dock_background_title">Dock background</string>
-    <string name="dock_background_summary">Show a rounded surface behind the dock icons</string>
+    <string name="home_settings_dock_background_category">AxionM dock</string>
+    <string name="dock_background_title">AxionM dock background</string>
+    <string name="dock_background_summary">Show the AxionM rounded surface behind the dock icons</string>
     <string name="dock_background_style_title">Style</string>
     <string name="dock_background_style_blur">Blurred</string>
     <string name="dock_background_style_solid">Solid</string>
