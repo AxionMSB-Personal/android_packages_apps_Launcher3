@@ -122,6 +122,38 @@ object LauncherPrefsExt {
             false,
             EncryptionType.SECURE_SETTINGS,
         )
+    @JvmField val WORKSPACE_DOCK_RADIUS =
+        backedUpItem(
+            "pref_workspace_dock_radius",
+            com.android.launcher3.graphics.DockBackgroundStyle.DEFAULT_RADIUS_DP,
+            EncryptionType.SECURE_SETTINGS,
+        )
+    @JvmField val WORKSPACE_DOCK_STYLE =
+        backedUpItem(
+            "pref_workspace_dock_style",
+            com.android.launcher3.graphics.DockBackgroundStyle.STYLE_BLUR,
+            EncryptionType.SECURE_SETTINGS,
+        )
+    @JvmField val WORKSPACE_DOCK_COLOR_SOURCE =
+        backedUpItem(
+            "pref_workspace_dock_color_source",
+            com.android.launcher3.graphics.DockBackgroundStyle.COLOR_SOURCE_MONET,
+            EncryptionType.SECURE_SETTINGS,
+        )
+    @JvmField val WORKSPACE_DOCK_MATCH_DRAWER =
+        backedUpItem(
+            "pref_workspace_dock_match_drawer",
+            false,
+            EncryptionType.SECURE_SETTINGS,
+        )
+    @JvmField val WORKSPACE_DOCK_COLOR =
+        backedUpItem("pref_workspace_dock_color", 0, EncryptionType.SECURE_SETTINGS)
+    @JvmField val WORKSPACE_DOCK_OPACITY =
+        backedUpItem(
+            "pref_workspace_dock_opacity",
+            com.android.launcher3.graphics.DockBackgroundStyle.DEFAULT_OPACITY,
+            EncryptionType.SECURE_SETTINGS,
+        )
     @JvmField val LAUNCHER_BLUR_ENABLED =
         backedUpItem(AxBlurConfig.KEY_LAUNCHER_BLUR_ENABLED, AxBlurConfig.DEFAULT_LAUNCHER_BLUR_ENABLED, EncryptionType.SECURE_SETTINGS)
     const val LAUNCHER_BLUR_MAX_RADIUS_PX = 175
@@ -168,40 +200,7 @@ object LauncherPrefsExt {
         backedUpItem("pref_hotseat_search_bar", true, EncryptionType.SECURE_SETTINGS)
     @JvmField val HOTSEAT_SEARCH_PROVIDER =
         backedUpItem("pref_hotseat_search_provider", "none", EncryptionType.SECURE_SETTINGS)
-    @JvmField val DOCK_BG_ENABLED =
-        backedUpItem("pref_dock_bg_enabled", false, EncryptionType.SECURE_SETTINGS)
-    @JvmField val DOCK_BG_STYLE =
-        backedUpItem(
-            "pref_dock_bg_style",
-            com.android.launcher3.graphics.DockBackgroundStyle.STYLE_BLUR,
-            EncryptionType.SECURE_SETTINGS,
-        )
-    @JvmField val DOCK_BG_COLOR_SOURCE =
-        backedUpItem(
-            "pref_dock_bg_color_source",
-            com.android.launcher3.graphics.DockBackgroundStyle.COLOR_SOURCE_MONET,
-            EncryptionType.SECURE_SETTINGS,
-        )
-    @JvmField val DOCK_BG_MATCH_DRAWER =
-        backedUpItem(
-            "pref_dock_bg_match_drawer",
-            false,
-            EncryptionType.SECURE_SETTINGS,
-        )
-    @JvmField val DOCK_BG_COLOR =
-        backedUpItem("pref_dock_bg_color", 0, EncryptionType.SECURE_SETTINGS)
-    @JvmField val DOCK_BG_OPACITY =
-        backedUpItem(
-            "pref_dock_bg_opacity",
-            com.android.launcher3.graphics.DockBackgroundStyle.DEFAULT_OPACITY,
-            EncryptionType.SECURE_SETTINGS,
-        )
-    @JvmField val DOCK_BG_RADIUS =
-        backedUpItem(
-            "pref_dock_bg_radius_v2",
-            com.android.launcher3.graphics.DockBackgroundStyle.DEFAULT_RADIUS_DP,
-            EncryptionType.SECURE_SETTINGS,
-        )
+
     @JvmField val WORKSPACE_DOUBLE_TAP_ACTION =
         backedUpItem(
             "pref_workspace_double_tap_action",
@@ -483,6 +482,12 @@ object LauncherPrefsExt {
         WORKSPACE_SHOW_DOCK,
         WORKSPACE_DOCK_BACKGROUND,
         WORKSPACE_DOCK_BORDER,
+        WORKSPACE_DOCK_RADIUS,
+        WORKSPACE_DOCK_STYLE,
+        WORKSPACE_DOCK_COLOR_SOURCE,
+        WORKSPACE_DOCK_MATCH_DRAWER,
+        WORKSPACE_DOCK_COLOR,
+        WORKSPACE_DOCK_OPACITY,
         LAUNCHER_BLUR_ENABLED,
         LAUNCHER_BLUR_RADIUS_PCT,
         APP_LAUNCH_BLUR_ENABLED,
@@ -492,13 +497,6 @@ object LauncherPrefsExt {
         WORKSPACE_WIDGET_UNLIMITED_SIZE,
         HOTSEAT_SEARCH_BAR,
         HOTSEAT_SEARCH_PROVIDER,
-        DOCK_BG_ENABLED,
-        DOCK_BG_STYLE,
-        DOCK_BG_COLOR_SOURCE,
-        DOCK_BG_MATCH_DRAWER,
-        DOCK_BG_COLOR,
-        DOCK_BG_OPACITY,
-        DOCK_BG_RADIUS,
         WORKSPACE_DOUBLE_TAP_ACTION,
         ICON_PACK_PACKAGE,
         THEMED_ICONS_ENABLED,

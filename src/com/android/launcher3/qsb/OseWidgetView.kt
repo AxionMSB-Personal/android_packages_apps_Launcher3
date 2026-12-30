@@ -82,11 +82,11 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
         )
         launcherPrefs.addListener(
             dockAppearanceListener,
-            LauncherPrefsExt.DOCK_BG_STYLE,
-            LauncherPrefsExt.DOCK_BG_COLOR_SOURCE,
-            LauncherPrefsExt.DOCK_BG_MATCH_DRAWER,
-            LauncherPrefsExt.DOCK_BG_COLOR,
-            LauncherPrefsExt.DOCK_BG_OPACITY,
+            LauncherPrefsExt.WORKSPACE_DOCK_STYLE,
+            LauncherPrefsExt.WORKSPACE_DOCK_COLOR_SOURCE,
+            LauncherPrefsExt.WORKSPACE_DOCK_MATCH_DRAWER,
+            LauncherPrefsExt.WORKSPACE_DOCK_COLOR,
+            LauncherPrefsExt.WORKSPACE_DOCK_OPACITY,
         )
         syncSearchVisibility()
     }
@@ -116,11 +116,11 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
         )
         launcherPrefs.removeListener(
             dockAppearanceListener,
-            LauncherPrefsExt.DOCK_BG_STYLE,
-            LauncherPrefsExt.DOCK_BG_COLOR_SOURCE,
-            LauncherPrefsExt.DOCK_BG_MATCH_DRAWER,
-            LauncherPrefsExt.DOCK_BG_COLOR,
-            LauncherPrefsExt.DOCK_BG_OPACITY,
+            LauncherPrefsExt.WORKSPACE_DOCK_STYLE,
+            LauncherPrefsExt.WORKSPACE_DOCK_COLOR_SOURCE,
+            LauncherPrefsExt.WORKSPACE_DOCK_MATCH_DRAWER,
+            LauncherPrefsExt.WORKSPACE_DOCK_COLOR,
+            LauncherPrefsExt.WORKSPACE_DOCK_OPACITY,
         )
         detachedFromWindow()
     }

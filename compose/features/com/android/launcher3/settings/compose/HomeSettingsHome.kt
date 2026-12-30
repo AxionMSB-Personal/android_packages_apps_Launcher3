@@ -18,8 +18,16 @@ package com.android.launcher3.settings.compose
 import android.app.Activity
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.android.axion.compose.color.ColorPickerDialog
+import com.android.axion.compose.preferences.ClickablePreference
 import com.android.axion.compose.preferences.ListPreference
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.launcher3.AxWorkspaceGesturePrefs
@@ -28,6 +36,7 @@ import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.LauncherPrefsExt
 import com.android.launcher3.R
 import com.android.launcher3.display.DisplayController
+import com.android.launcher3.graphics.DockBackgroundStyle
 
 @Composable
 internal fun HomeScreen(
@@ -38,6 +47,25 @@ internal fun HomeScreen(
     val googleSearchVisible = rememberPackageEnabled(SEARCH_PACKAGE)
     val showDock = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_SHOW_DOCK)
     val showDockBackground = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND)
+    val dockStyle = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_DOCK_STYLE)
+    val dockColorSource = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_DOCK_COLOR_SOURCE)
+    val dockColor = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_DOCK_COLOR)
+    val context = LocalContext.current
+    var pickerVisible by remember { mutableStateOf(false) }
+
+    if (pickerVisible) {
+        ColorPickerDialog(
+            initialColor = Color(DockBackgroundStyle.customColorOrFallback(context)),
+            title = stringResource(R.string.home_dock_color_title),
+            onDismiss = { pickerVisible = false },
+            onColorSelected = { color ->
+                dockColor.onChange(color.toArgb())
+                dockColorSource.onChange(DockBackgroundStyle.COLOR_SOURCE_CUSTOM)
+                pickerVisible = false
+            },
+        )
+    }
+
     PreferenceGroup(title = stringResource(R.string.home_settings_layout_category)) {
         item {
             CategoryPreference(
@@ -61,15 +89,83 @@ internal fun HomeScreen(
                     item = LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND,
                     titleRes = R.string.home_dock_background_title,
                     summaryRes = R.string.home_dock_background_summary,
-                    onChanged = { enabled ->
-                        if (enabled) {
-                            LauncherPrefs.get(activity)
-                                .put(LauncherPrefsExt.DOCK_BG_ENABLED, false)
-                        }
-                    },
                 )
             }
             if (showDockBackground.value) {
+                item {
+                    ListPreference(
+                        title = stringResource(R.string.home_dock_style_title),
+                        options = listOf(
+                            DockBackgroundStyle.STYLE_BLUR to
+                                stringResource(R.string.home_dock_style_blur),
+                            DockBackgroundStyle.STYLE_SOLID to
+                                stringResource(R.string.home_dock_style_solid),
+                        ),
+                        value = dockStyle.value,
+                        onValueChange = dockStyle.onChange,
+                    )
+                }
+                item {
+                    ListPreference(
+                        title = stringResource(R.string.home_dock_color_title),
+                        options = listOf(
+                            DockBackgroundStyle.COLOR_SOURCE_MONET to
+                                stringResource(R.string.home_dock_color_monet),
+                            DockBackgroundStyle.COLOR_SOURCE_CUSTOM to
+                                stringResource(R.string.home_dock_color_custom),
+                        ),
+                        value = dockColorSource.value,
+                        onValueChange = { source ->
+                            dockColorSource.onChange(source)
+                            if (source == DockBackgroundStyle.COLOR_SOURCE_CUSTOM) {
+                                pickerVisible = true
+                            }
+                        },
+                    )
+                }
+                if (dockColorSource.value == DockBackgroundStyle.COLOR_SOURCE_MONET) {
+                    item {
+                        BooleanPreference(
+                            item = LauncherPrefsExt.WORKSPACE_DOCK_MATCH_DRAWER,
+                            titleRes = R.string.home_dock_match_drawer_title,
+                            summaryRes = R.string.home_dock_match_drawer_summary,
+                        )
+                    }
+                }
+                if (dockColorSource.value == DockBackgroundStyle.COLOR_SOURCE_CUSTOM) {
+                    item {
+                        ClickablePreference(
+                            title = stringResource(R.string.home_dock_custom_color_title),
+                            summary = String.format(
+                                "#%06X",
+                                0xFFFFFF and DockBackgroundStyle.customColorOrFallback(context),
+                            ),
+                            onClick = { pickerVisible = true },
+                        )
+                    }
+                }
+                item {
+                    IntSliderPreference(
+                        item = LauncherPrefsExt.WORKSPACE_DOCK_OPACITY,
+                        titleRes = R.string.home_dock_opacity_title,
+                        min = DockBackgroundStyle.MIN_OPACITY,
+                        max = DockBackgroundStyle.MAX_OPACITY,
+                        defaultValue = DockBackgroundStyle.DEFAULT_OPACITY,
+                        interval = 1,
+                        valueLabel = { stringResource(R.string.home_settings_percent_value, it) },
+                    )
+                }
+                item {
+                    IntSliderPreference(
+                        item = LauncherPrefsExt.WORKSPACE_DOCK_RADIUS,
+                        titleRes = R.string.home_dock_radius_title,
+                        min = DockBackgroundStyle.MIN_RADIUS_DP,
+                        max = DockBackgroundStyle.MAX_RADIUS_DP,
+                        defaultValue = DockBackgroundStyle.DEFAULT_RADIUS_DP,
+                        interval = 1,
+                        valueLabel = { stringResource(R.string.home_dock_radius_value, it) },
+                    )
+                }
                 item {
                     BooleanPreference(
                         item = LauncherPrefsExt.WORKSPACE_DOCK_BORDER,

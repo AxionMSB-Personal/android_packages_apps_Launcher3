@@ -208,6 +208,7 @@ internal fun rememberHomePreviewState(): HomePreviewState {
     val showDock = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_SHOW_DOCK)
     val showDockBackground = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND)
     val showDockBorder = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_DOCK_BORDER)
+    val showDockRadius = rememberLauncherPreference(LauncherPrefsExt.WORKSPACE_DOCK_RADIUS)
     val blurEnabled = rememberLauncherPreference(LauncherPrefsExt.LAUNCHER_BLUR_ENABLED)
     val previewColumns = if (!isTablet) {
         columns.value
@@ -254,6 +255,7 @@ internal fun rememberHomePreviewState(): HomePreviewState {
         showDock = showDock.value,
         showDockBackground = showDockBackground.value,
         showDockBorder = showDockBorder.value,
+        showDockRadius = showDockRadius.value,
         blurEnabled = blurEnabled.value,
     )
 }
@@ -283,10 +285,11 @@ internal data class HomePreviewState(
     val showDock: Boolean,
     val showDockBackground: Boolean,
     val showDockBorder: Boolean,
+    val showDockRadius: Int,
     val blurEnabled: Boolean,
 ) {
     val dockPreviewKey: String
-        get() = "dock=$showDock:bg=$showDockBackground:border=$showDockBorder:blur=$blurEnabled"
+        get() = "dock=$showDock:bg=$showDockBackground:border=$showDockBorder:radius=$showDockRadius:blur=$blurEnabled"
 
     fun gridValue(value: Int, fallback: Int, defaultValue: Int, max: Int): Int =
         resolveGridValue(value, fallback, defaultValue, max)

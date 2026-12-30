@@ -36,46 +36,37 @@ class DockBackgroundStyleTest {
 
     @Test
     fun defaults() {
-        assertFalse(DockBackgroundStyle.isEnabled(context))
         assertTrue(DockBackgroundStyle.isBlurred(context))
         assertFalse(DockBackgroundStyle.isCustomColor(context))
         assertEquals(
             DockBackgroundStyle.DEFAULT_OPACITY,
             DockBackgroundStyle.opacityPercent(context),
         )
-        assertEquals(
-            DockBackgroundStyle.DEFAULT_RADIUS_DP,
-            DockBackgroundStyle.cornerRadiusDp(context),
-        )
     }
 
     @Test
-    fun opacity_and_radius_are_clamped() {
+    fun opacity_is_clamped() {
         val prefs = context.appComponent.launcherPrefs
-        prefs.put(LauncherPrefsExt.DOCK_BG_OPACITY, 500)
-        prefs.put(LauncherPrefsExt.DOCK_BG_RADIUS, 500)
+        prefs.put(LauncherPrefsExt.WORKSPACE_DOCK_OPACITY, 500)
         assertEquals(DockBackgroundStyle.MAX_OPACITY, DockBackgroundStyle.opacityPercent(context))
-        assertEquals(DockBackgroundStyle.MAX_RADIUS_DP, DockBackgroundStyle.cornerRadiusDp(context))
 
-        prefs.put(LauncherPrefsExt.DOCK_BG_OPACITY, -10)
-        prefs.put(LauncherPrefsExt.DOCK_BG_RADIUS, -10)
+        prefs.put(LauncherPrefsExt.WORKSPACE_DOCK_OPACITY, -10)
         assertEquals(DockBackgroundStyle.MIN_OPACITY, DockBackgroundStyle.opacityPercent(context))
-        assertEquals(DockBackgroundStyle.MIN_RADIUS_DP, DockBackgroundStyle.cornerRadiusDp(context))
     }
 
     @Test
     fun custom_color_is_used_for_solid_fill() {
         val prefs = context.appComponent.launcherPrefs
         val custom = 0xFF336699.toInt()
-        prefs.put(LauncherPrefsExt.DOCK_BG_COLOR_SOURCE, DockBackgroundStyle.COLOR_SOURCE_CUSTOM)
-        prefs.put(LauncherPrefsExt.DOCK_BG_COLOR, custom)
-        prefs.put(LauncherPrefsExt.DOCK_BG_OPACITY, 100)
+        prefs.put(LauncherPrefsExt.WORKSPACE_DOCK_COLOR_SOURCE, DockBackgroundStyle.COLOR_SOURCE_CUSTOM)
+        prefs.put(LauncherPrefsExt.WORKSPACE_DOCK_COLOR, custom)
+        prefs.put(LauncherPrefsExt.WORKSPACE_DOCK_OPACITY, 100)
 
         assertTrue(DockBackgroundStyle.isCustomColor(context))
         assertEquals(custom, DockBackgroundStyle.customColorOrFallback(context))
         assertEquals(custom, DockBackgroundStyle.solidColor(context))
 
-        prefs.put(LauncherPrefsExt.DOCK_BG_OPACITY, 50)
+        prefs.put(LauncherPrefsExt.WORKSPACE_DOCK_OPACITY, 50)
         assertEquals(0x80, Color.alpha(DockBackgroundStyle.solidColor(context)))
     }
 

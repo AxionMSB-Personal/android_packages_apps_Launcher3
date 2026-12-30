@@ -43,7 +43,6 @@ import androidx.annotation.IntDef;
 import androidx.annotation.Nullable;
 import androidx.core.graphics.ColorUtils;
 
-import com.android.axion.blur.AxBlurColors;
 import com.android.launcher3.ShortcutAndWidgetContainer.TranslationProvider;
 import com.android.launcher3.celllayout.CellLayoutLayoutParams;
 import com.android.launcher3.dagger.LauncherComponentProvider;
@@ -51,7 +50,6 @@ import com.android.launcher3.dragndrop.SystemDragItemInfo;
 import com.android.launcher3.folder.FolderIcon;
 import com.android.launcher3.graphics.AxBackdropBlurSurface;
 import com.android.launcher3.graphics.DockBackgroundStyle;
-import com.android.launcher3.graphics.ShapeDelegate;
 import com.android.launcher3.graphics.ThemeManager;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUtilsKt;
 import com.android.launcher3.model.data.ItemInfo;
@@ -124,9 +122,6 @@ public class Hotseat extends CellLayout implements Insettable {
     private final @Nullable View mQsb;
     private final Rect mInsets = new Rect();
 
-    private final AxBackdropBlurSurface mDockBlurSurface;
-    private final Paint mDockFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final RectF mDockBounds = new RectF();
     private final Rect mTempIconBounds = new Rect();
     private final RectF mDockPillBounds = new RectF();
     private final RectF mDockPillStrokeBounds = new RectF();
@@ -136,29 +131,23 @@ public class Hotseat extends CellLayout implements Insettable {
     private final Object mDockPillBlurKey = new Object();
     @Nullable private AxBackdropBlurSurface mBlurSurface;
     private boolean mDockPrefsRegistered;
-    private boolean mDockStyleInitialized;
     private boolean mMinimalSearchBar;
     private boolean mSearchBarEnabled;
-    // AxionM custom dock
-    private boolean mDockEnabled;
-    private boolean mDockBlurred;
-    private float mDockRadiusPx;
-    private int mDockBlurTintColor;
-    private int mDockSolidColor;
-    // Axion dev dock
+    // Axion dock
     private boolean mDockBackgroundEnabled;
     private boolean mDockBorderEnabled;
+    private int mDockBackgroundRadiusDp;
+    private boolean mDockBlurred;
+    private int mDockBlurTintColor;
+    private int mDockSolidColor;
     private final LauncherPrefChangeListener mDockPrefListener = key -> {
         if (LauncherPrefsExt.WORKSPACE_SHOW_DOCK.getSharedPrefKey().equals(key)) {
             refreshDockLayout();
             return;
         }
         if (LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND.getSharedPrefKey().equals(key)) {
-            LauncherPrefs prefs = LauncherPrefs.get(getContext());
-            mDockBackgroundEnabled = prefs.get(LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND);
-            if (mDockBackgroundEnabled && prefs.get(LauncherPrefsExt.DOCK_BG_ENABLED)) {
-                prefs.put(LauncherPrefsExt.DOCK_BG_ENABLED, false);
-            }
+            mDockBackgroundEnabled = LauncherPrefs.get(getContext())
+                    .get(LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND);
             if (!mDockBackgroundEnabled && mBlurSurface != null) {
                 mBlurSurface.release();
             }
@@ -168,6 +157,24 @@ public class Hotseat extends CellLayout implements Insettable {
         if (LauncherPrefsExt.WORKSPACE_DOCK_BORDER.getSharedPrefKey().equals(key)) {
             mDockBorderEnabled = LauncherPrefs.get(getContext())
                     .get(LauncherPrefsExt.WORKSPACE_DOCK_BORDER);
+            invalidate();
+            return;
+        }
+        if (LauncherPrefsExt.WORKSPACE_DOCK_RADIUS.getSharedPrefKey().equals(key)) {
+            mDockBackgroundRadiusDp = LauncherPrefs.get(getContext())
+                    .get(LauncherPrefsExt.WORKSPACE_DOCK_RADIUS);
+            invalidate();
+            return;
+        }
+        if (LauncherPrefsExt.WORKSPACE_DOCK_STYLE.getSharedPrefKey().equals(key)
+                || LauncherPrefsExt.WORKSPACE_DOCK_COLOR_SOURCE.getSharedPrefKey().equals(key)
+                || LauncherPrefsExt.WORKSPACE_DOCK_MATCH_DRAWER.getSharedPrefKey().equals(key)
+                || LauncherPrefsExt.WORKSPACE_DOCK_COLOR.getSharedPrefKey().equals(key)
+                || LauncherPrefsExt.WORKSPACE_DOCK_OPACITY.getSharedPrefKey().equals(key)) {
+            refreshDockStyle();
+            if (!mDockBlurred && mBlurSurface != null) {
+                mBlurSurface.release();
+            }
             invalidate();
             return;
         }
@@ -182,20 +189,7 @@ public class Hotseat extends CellLayout implements Insettable {
         }
         if (ThemeManager.PREF_ICON_SHAPE.getSharedPrefKey().equals(key)) {
             invalidate();
-            return;
         }
-        if (LauncherPrefsExt.DOCK_BG_ENABLED.getSharedPrefKey().equals(key)) {
-            LauncherPrefs prefs = LauncherPrefs.get(getContext());
-            if (prefs.get(LauncherPrefsExt.DOCK_BG_ENABLED)
-                    && prefs.get(LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND)) {
-                prefs.put(LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND, false);
-            }
-        }
-        refreshDockStyle();
-        if (LauncherPrefsExt.DOCK_BG_ENABLED.getSharedPrefKey().equals(key)) {
-            setInsets(mInsets);
-        }
-        invalidate();
     };
 
     public Hotseat(Context context) {
@@ -222,15 +216,13 @@ public class Hotseat extends CellLayout implements Insettable {
                 VIEW_TRANSLATE_X, ICONS_TRANSLATION_X_CHANNELS_COUNT, Float::sum);
         mQsbAlphaChannels = new MultiValueAlpha(mQsb, ALPHA_CHANNEL_CHANNELS_COUNT);
         mQsbAlphaChannels.setUpdateVisibility(true);
-        mDockBlurSurface = new AxBackdropBlurSurface(this, mActivity);
         mDockPillFillPaint.setStyle(Paint.Style.FILL);
         mDockPillStrokePaint.setStyle(Paint.Style.STROKE);
         LauncherPrefs initPrefs = LauncherPrefs.get(context);
         mDockBackgroundEnabled = initPrefs.get(LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND);
         mDockBorderEnabled = initPrefs.get(LauncherPrefsExt.WORKSPACE_DOCK_BORDER);
-        if (mDockBackgroundEnabled && initPrefs.get(LauncherPrefsExt.DOCK_BG_ENABLED)) {
-            initPrefs.put(LauncherPrefsExt.DOCK_BG_ENABLED, false);
-        }
+        mDockBackgroundRadiusDp = initPrefs.get(LauncherPrefsExt.WORKSPACE_DOCK_RADIUS);
+        refreshDockStyle();
         applyDockVisibility(mActivity.getDeviceProfile());
     }
 
@@ -241,25 +233,22 @@ public class Hotseat extends CellLayout implements Insettable {
         LauncherPrefs prefs = LauncherPrefs.get(getContext());
         prefs.addListener(
                 mDockPrefListener,
-                LauncherPrefsExt.DOCK_BG_ENABLED,
-                LauncherPrefsExt.DOCK_BG_STYLE,
-                LauncherPrefsExt.DOCK_BG_COLOR_SOURCE,
-                LauncherPrefsExt.DOCK_BG_MATCH_DRAWER,
-                LauncherPrefsExt.DOCK_BG_COLOR,
-                LauncherPrefsExt.DOCK_BG_OPACITY,
-                LauncherPrefsExt.DOCK_BG_RADIUS,
+                LauncherPrefsExt.WORKSPACE_DOCK_STYLE,
+                LauncherPrefsExt.WORKSPACE_DOCK_COLOR_SOURCE,
+                LauncherPrefsExt.WORKSPACE_DOCK_MATCH_DRAWER,
+                LauncherPrefsExt.WORKSPACE_DOCK_COLOR,
+                LauncherPrefsExt.WORKSPACE_DOCK_OPACITY,
                 LauncherPrefsExt.WORKSPACE_SHOW_DOCK,
                 LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND,
                 LauncherPrefsExt.WORKSPACE_DOCK_BORDER,
+                LauncherPrefsExt.WORKSPACE_DOCK_RADIUS,
                 LauncherPrefsExt.LAUNCHER_BLUR_ENABLED,
                 LauncherPrefsExt.LAUNCHER_BLUR_RADIUS_PCT,
                 ThemeManager.PREF_ICON_SHAPE);
         mDockPrefsRegistered = true;
         mDockBackgroundEnabled = prefs.get(LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND);
         mDockBorderEnabled = prefs.get(LauncherPrefsExt.WORKSPACE_DOCK_BORDER);
-        if (mDockBackgroundEnabled && prefs.get(LauncherPrefsExt.DOCK_BG_ENABLED)) {
-            prefs.put(LauncherPrefsExt.DOCK_BG_ENABLED, false);
-        }
+        mDockBackgroundRadiusDp = prefs.get(LauncherPrefsExt.WORKSPACE_DOCK_RADIUS);
         refreshDockStyle();
         applyDockVisibility(mActivity.getDeviceProfile());
         invalidate();
@@ -271,22 +260,20 @@ public class Hotseat extends CellLayout implements Insettable {
         if (mDockPrefsRegistered) {
             LauncherPrefs.get(getContext()).removeListener(
                     mDockPrefListener,
-                    LauncherPrefsExt.DOCK_BG_ENABLED,
-                    LauncherPrefsExt.DOCK_BG_STYLE,
-                    LauncherPrefsExt.DOCK_BG_COLOR_SOURCE,
-                    LauncherPrefsExt.DOCK_BG_MATCH_DRAWER,
-                    LauncherPrefsExt.DOCK_BG_COLOR,
-                    LauncherPrefsExt.DOCK_BG_OPACITY,
-                    LauncherPrefsExt.DOCK_BG_RADIUS,
+                    LauncherPrefsExt.WORKSPACE_DOCK_STYLE,
+                    LauncherPrefsExt.WORKSPACE_DOCK_COLOR_SOURCE,
+                    LauncherPrefsExt.WORKSPACE_DOCK_MATCH_DRAWER,
+                    LauncherPrefsExt.WORKSPACE_DOCK_COLOR,
+                    LauncherPrefsExt.WORKSPACE_DOCK_OPACITY,
                     LauncherPrefsExt.WORKSPACE_SHOW_DOCK,
                     LauncherPrefsExt.WORKSPACE_DOCK_BACKGROUND,
                     LauncherPrefsExt.WORKSPACE_DOCK_BORDER,
+                    LauncherPrefsExt.WORKSPACE_DOCK_RADIUS,
                     LauncherPrefsExt.LAUNCHER_BLUR_ENABLED,
                     LauncherPrefsExt.LAUNCHER_BLUR_RADIUS_PCT,
                     ThemeManager.PREF_ICON_SHAPE);
             mDockPrefsRegistered = false;
         }
-        mDockBlurSurface.release();
         if (mBlurSurface != null) {
             mBlurSurface.release();
         }
@@ -302,7 +289,6 @@ public class Hotseat extends CellLayout implements Insettable {
         }
         if (!showDock) {
             icons.setVisibility(View.GONE);
-            mDockBlurSurface.release();
             if (mBlurSurface != null) {
                 mBlurSurface.release();
             }
@@ -621,7 +607,6 @@ public class Hotseat extends CellLayout implements Insettable {
         int qsbMeasuredHeight = mQsb.getMeasuredHeight();
         if (qsbMeasuredWidth == 0 || qsbMeasuredHeight == 0) {
             mQsb.layout(0, 0, 0, 0);
-            updateDockBounds();
             return;
         }
         int left;
@@ -642,7 +627,6 @@ public class Hotseat extends CellLayout implements Insettable {
             }
             left = (r - l - qsbMeasuredWidth) / 2;
             mQsb.layout(left, top, left + qsbMeasuredWidth, bottom);
-            updateDockBounds();
             return;
         }
         if (dp.getHotseatProfile().isQsbInline()) {
@@ -657,13 +641,11 @@ public class Hotseat extends CellLayout implements Insettable {
         int bottom = b - t - dp.getQsbOffsetY();
         int top = bottom - qsbMeasuredHeight;
         mQsb.layout(left, top, right, bottom);
-        updateDockBounds();
     }
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
         drawDockBackground(canvas);
-        drawAxionmDockBackground(canvas);
         super.dispatchDraw(canvas);
     }
 
@@ -790,32 +772,30 @@ public class Hotseat extends CellLayout implements Insettable {
 
         mDockPillBounds.set(left, top, right, bottom);
         float halfShortSide = Math.min(mDockPillBounds.width(), mDockPillBounds.height()) * 0.5f;
-        float radius = computeDockCornerRadius(visibleIconRadius, uniformPad, halfShortSide);
+        int radiusDp = Utilities.boundToRange(mDockBackgroundRadiusDp,
+                DockBackgroundStyle.MIN_RADIUS_DP, DockBackgroundStyle.MAX_RADIUS_DP);
+        float radius = Math.min(halfShortSide, Utilities.dpToPx(radiusDp, getContext()));
         Arrays.fill(mDockPillRadii, radius);
 
         boolean drewBlur = false;
-        AxBackdropBlurSurface blurSurface = getOrCreateBlurSurface();
-        if (blurSurface.isActive()) {
-            drewBlur = blurSurface.drawRegion(
-                    canvas,
-                    mDockPillBlurKey,
-                    Math.round(mDockPillBounds.left),
-                    Math.round(mDockPillBounds.top),
-                    Math.round(mDockPillBounds.right),
-                    Math.round(mDockPillBounds.bottom),
-                    mDockPillRadii,
-                    iconsAlpha);
+        if (mDockBlurred) {
+            AxBackdropBlurSurface blurSurface = getOrCreateBlurSurface();
+            if (blurSurface.isActive()) {
+                drewBlur = blurSurface.drawRegion(
+                        canvas,
+                        mDockPillBlurKey,
+                        Math.round(mDockPillBounds.left),
+                        Math.round(mDockPillBounds.top),
+                        Math.round(mDockPillBounds.right),
+                        Math.round(mDockPillBounds.bottom),
+                        mDockPillRadii,
+                        iconsAlpha);
+            }
         }
 
-        if (drewBlur) {
-            int tint = AxBlurColors.surfaceEffect0(getContext());
-            int tintAlpha = Math.round(Color.alpha(tint) * iconsAlpha);
-            mDockPillFillPaint.setColor(ColorUtils.setAlphaComponent(tint, tintAlpha));
-        } else {
-            int baseColor = getContext().getColor(R.color.materialColorSurfaceContainerHigh);
-            mDockPillFillPaint.setColor(
-                    ColorUtils.setAlphaComponent(baseColor, Math.round(255 * iconsAlpha)));
-        }
+        int fillColor = drewBlur ? mDockBlurTintColor : mDockSolidColor;
+        mDockPillFillPaint.setColor(
+                ColorUtils.setAlphaComponent(fillColor, Math.round(Color.alpha(fillColor) * iconsAlpha)));
         canvas.drawRoundRect(mDockPillBounds, radius, radius, mDockPillFillPaint);
 
         if (mDockBorderEnabled) {
@@ -839,136 +819,24 @@ public class Hotseat extends CellLayout implements Insettable {
         }
     }
 
-    private float computeDockCornerRadius(
-            float visibleIconRadius, float uniformPad, float halfShortSide) {
-        ShapeDelegate folderShape = ThemeManager.INSTANCE.get(getContext()).getFolderShape();
-        if (folderShape instanceof ShapeDelegate.Circle) {
-            return halfShortSide;
-        }
-        if (folderShape instanceof ShapeDelegate.RoundedSquare roundedSquare) {
-            float ratio = roundedSquare.getRadiusRatio();
-            if (ratio <= 0f) {
-                return 0f;
-            }
-            return Math.min(halfShortSide, visibleIconRadius * ratio + uniformPad);
-        }
-        return Math.min(halfShortSide, visibleIconRadius * 0.44f + uniformPad);
-    }
-
     @Override
     public void setLayerType(int layerType, @Nullable Paint paint) {
         boolean devBlurActive = mDockBackgroundEnabled
                 && mBlurSurface != null && mBlurSurface.isActive();
-        boolean axionmBlurActive = !mDockBackgroundEnabled
-                && mDockEnabled && mDockBlurSurface.isActive();
         if (layerType == LAYER_TYPE_HARDWARE
                 && mActivity.getDeviceProfile().isHotseatEnabled()
-                && (devBlurActive || axionmBlurActive)) {
+                && devBlurActive) {
             super.setLayerType(LAYER_TYPE_NONE, paint);
             return;
         }
         super.setLayerType(layerType, paint);
     }
 
-    /** AxionM custom dock renderer (separate from the Axion dev dock). */
-    private void drawAxionmDockBackground(Canvas canvas) {
-        if (!mDockStyleInitialized) {
-            refreshDockStyle();
-        }
-        if (!mDockEnabled || mDockBackgroundEnabled) return;
-        if (!mActivity.getDeviceProfile().isHotseatEnabled()) return;
-        if (mDockBounds.isEmpty()) return;
-        if (mActivity.getDeviceProfile().isVerticalBarLayout()) return;
-
-        float radius = Math.min(
-                mDockRadiusPx,
-                Math.min(mDockBounds.width(), mDockBounds.height()) / 2f);
-        boolean drewBlur = false;
-        if (mDockBlurred && mDockBlurSurface.isActive()) {
-            drewBlur = mDockBlurSurface.drawRect(canvas,
-                    (int) mDockBounds.left,
-                    (int) mDockBounds.top,
-                    (int) mDockBounds.right,
-                    (int) mDockBounds.bottom,
-                    radius);
-        }
-        mDockFillPaint.setColor(drewBlur ? mDockBlurTintColor : mDockSolidColor);
-        canvas.drawRoundRect(mDockBounds, radius, radius, mDockFillPaint);
-    }
-
     private void refreshDockStyle() {
         Context context = getContext();
-        mDockEnabled = DockBackgroundStyle.isEnabled(context);
         mDockBlurred = DockBackgroundStyle.isBlurred(context);
-        mDockRadiusPx = DockBackgroundStyle.cornerRadiusPx(context);
         mDockBlurTintColor = DockBackgroundStyle.blurTintColor(context);
         mDockSolidColor = DockBackgroundStyle.solidColor(context);
-        if (!mDockEnabled) {
-            mDockBlurSurface.release();
-        }
-        mDockStyleInitialized = true;
-    }
-
-    private void updateDockBounds() {
-        DeviceProfile dp = mActivity.getDeviceProfile();
-        if (dp.isVerticalBarLayout() || !OseWidgetManager.isSearchBarEnabled(getContext())) {
-            // Without an active search bar there is no dock surface to draw.
-            mDockBounds.setEmpty();
-            return;
-        }
-        ShortcutAndWidgetContainer icons = getShortcutsAndWidgets();
-        if (icons == null || icons.getWidth() <= 0 || icons.getHeight() <= 0) {
-            mDockBounds.setEmpty();
-            return;
-        }
-        float verticalInset = getResources().getDimension(R.dimen.dock_background_vertical_inset);
-        float top;
-        float bottom;
-        boolean minimal = OseWidgetManager.isMinimalSearchBar(getContext());
-        if (minimal) {
-            // The minimal pill is drawn as its own capsule above the dock.
-            top = icons.getTop() - verticalInset;
-            bottom = icons.getBottom() + verticalInset;
-        } else if (mQsb != null && mQsb.getVisibility() == View.VISIBLE && mQsb.getHeight() > 0) {
-            // Any other search bar is enclosed by the same surface as the dock icons.
-            top = Math.min(icons.getTop(), mQsb.getTop()) - verticalInset;
-            bottom = Math.max(icons.getBottom(), mQsb.getBottom()) + verticalInset;
-        } else {
-            top = icons.getTop() - verticalInset;
-            bottom = icons.getBottom() + verticalInset;
-        }
-        top = Math.max(0f, top);
-        bottom = Math.min(getHeight(), bottom);
-
-        // Widen the surface just enough that the visible left/right padding matches the visible
-        // top/bottom padding, without changing the icon row spacing.
-        int iconCount = Math.max(1, dp.getHotseatProfile().getNumShownIcons());
-        int iconSize = dp.getWorkspaceIconProfile().getIconSizePx();
-        float cellWidth = icons.getWidth() / (float) iconCount;
-        float cellPaddingX = Math.max(0f, (cellWidth - iconSize) / 2f);
-        float visibleLeft = icons.getLeft() + cellPaddingX;
-        float visibleRight = icons.getRight() - cellPaddingX;
-        float contentLeft = visibleLeft;
-        float contentRight = visibleRight;
-        if (!minimal && mQsb != null && mQsb.getVisibility() == View.VISIBLE && mQsb.getHeight() > 0) {
-            contentLeft = Math.min(contentLeft, mQsb.getLeft());
-            contentRight = Math.max(contentRight, mQsb.getRight());
-        }
-        float cellPaddingY = Math.max(0f, (dp.getHotseatProfile().getCellHeightPx() - iconSize) / 2f);
-        float verticalVisiblePadding = verticalInset + cellPaddingY;
-        float leftLimit = contentLeft - verticalVisiblePadding;
-        float rightLimit = getWidth() - contentRight - verticalVisiblePadding;
-        float outerMargin = Math.max(0f, (leftLimit + rightLimit) / 2f);
-
-        // Keep the horizontal margins fixed so the dock surface doesn't grow/shrink with the
-        // search widget or its provider.
-        float left = outerMargin;
-        float right = getWidth() - outerMargin;
-        if (right <= left || bottom <= top) {
-            mDockBounds.setEmpty();
-        } else {
-            mDockBounds.set(left, top, right, bottom);
-        }
     }
 
     /**

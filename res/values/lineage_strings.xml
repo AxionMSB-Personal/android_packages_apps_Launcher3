@@ -114,22 +114,18 @@
     <string name="dock_search_bar_minimal">Minimal (opens app search)</string>
     <string name="dock_search_provider_settings_title">Provider settings</string>
     <string name="dock_search_provider_settings_summary">Configure the selected dock search widget</string>
-    <string name="home_settings_dock_background_category">AxionM dock</string>
-    <string name="dock_background_title">AxionM dock background</string>
-    <string name="dock_background_summary">Show the AxionM rounded surface behind the dock icons</string>
-    <string name="dock_background_style_title">Style</string>
-    <string name="dock_background_style_blur">Blurred</string>
-    <string name="dock_background_style_solid">Solid</string>
-    <string name="dock_background_color_title">Color</string>
-    <string name="dock_background_color_monet">Follow system colors</string>
-    <string name="dock_background_color_custom">Custom</string>
-    <string name="dock_background_match_drawer_title">Match All Apps background</string>
-    <string name="dock_background_match_drawer_summary">Use the same color as the All Apps drawer background</string>
-    <string name="dock_background_custom_color_title">Custom color</string>
-    <string name="dock_background_custom_color_summary">Tap to choose the dock color</string>
-    <string name="dock_background_opacity_title">Background opacity</string>
-    <string name="dock_background_radius_title">Corner radius</string>
-    <string name="dock_background_radius_value">%1$ddp</string>
+    <string name="home_dock_style_title">Style</string>
+    <string name="home_dock_style_blur">Blurred</string>
+    <string name="home_dock_style_solid">Solid</string>
+    <string name="home_dock_color_title">Color</string>
+    <string name="home_dock_color_monet">Follow system colors</string>
+    <string name="home_dock_color_custom">Custom</string>
+    <string name="home_dock_match_drawer_title">Match All Apps background</string>
+    <string name="home_dock_match_drawer_summary">Use the same color as the All Apps drawer background</string>
+    <string name="home_dock_custom_color_title">Custom color</string>
+    <string name="home_dock_opacity_title">Background opacity</string>
+    <string name="home_dock_radius_title">Corner radius</string>
+    <string name="home_dock_radius_value">%1$ddp</string>
 
     <!-- Edit workspace -->
     <string name="settings_lock_layout_title">Lock layout</string>

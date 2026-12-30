@@ -43,38 +43,23 @@ object DockBackgroundStyle {
     const val MAX_RADIUS_DP = 48
 
     @JvmStatic
-    fun isEnabled(context: Context): Boolean = LauncherPrefsExt.DOCK_BG_ENABLED.get(context)
-
-    @JvmStatic
     fun isBlurred(context: Context): Boolean =
-        LauncherPrefsExt.DOCK_BG_STYLE.get(context) != STYLE_SOLID
+        LauncherPrefsExt.WORKSPACE_DOCK_STYLE.get(context) != STYLE_SOLID
 
     @JvmStatic
     fun isCustomColor(context: Context): Boolean =
-        LauncherPrefsExt.DOCK_BG_COLOR_SOURCE.get(context) == COLOR_SOURCE_CUSTOM
+        LauncherPrefsExt.WORKSPACE_DOCK_COLOR_SOURCE.get(context) == COLOR_SOURCE_CUSTOM
 
     @JvmStatic
     fun matchesDrawer(context: Context): Boolean =
-        LauncherPrefsExt.DOCK_BG_MATCH_DRAWER.get(context)
+        LauncherPrefsExt.WORKSPACE_DOCK_MATCH_DRAWER.get(context)
 
     @JvmStatic
     fun opacityPercent(context: Context): Int =
         Utilities.boundToRange(
-            LauncherPrefsExt.DOCK_BG_OPACITY.get(context),
+            LauncherPrefsExt.WORKSPACE_DOCK_OPACITY.get(context),
             MIN_OPACITY,
             MAX_OPACITY,
-        )
-
-    @JvmStatic
-    fun cornerRadiusPx(context: Context): Float =
-        Utilities.dpToPx(cornerRadiusDp(context).toFloat(), context).toFloat()
-
-    @JvmStatic
-    fun cornerRadiusDp(context: Context): Int =
-        Utilities.boundToRange(
-            LauncherPrefsExt.DOCK_BG_RADIUS.get(context),
-            MIN_RADIUS_DP,
-            MAX_RADIUS_DP,
         )
 
     /** Color used for the tint drawn on top of the blurred dock surface. */
@@ -98,7 +83,7 @@ object DockBackgroundStyle {
     /** The opaque custom color, or a sensible fallback for the color picker. */
     @JvmStatic
     fun customColorOrFallback(context: Context): Int {
-        val stored = LauncherPrefsExt.DOCK_BG_COLOR.get(context)
+        val stored = LauncherPrefsExt.WORKSPACE_DOCK_COLOR.get(context)
         return if (Color.alpha(stored) == 0) Color.WHITE else stored
     }
 
