@@ -329,6 +329,9 @@ public class InvariantDeviceProfile {
                     || SHOW_DESKTOP_LABELS.getSharedPrefKey().equals(key)
                     || SHOW_DRAWER_LABELS.getSharedPrefKey().equals(key)
                     || SHOW_HOTSEAT_QSB.getSharedPrefKey().equals(key)
+                    || LauncherPrefsExt.HOTSEAT_SEARCH_BAR.getSharedPrefKey().equals(key)
+                    || LauncherPrefsExt.HOTSEAT_SEARCH_PROVIDER.getSharedPrefKey().equals(key)
+                    || LauncherPrefsExt.WORKSPACE_SHOW_DOCK.getSharedPrefKey().equals(key)
                     || mWorkspaceWidgetPrefs.hasSizePreferenceKey(key)
                     || mWorkspaceDisplayPrefs.hasPreferenceKey(key)
                     || mAllAppsDisplayPrefs.hasPreferenceKey(key)) {
@@ -337,7 +340,9 @@ public class InvariantDeviceProfile {
         };
         prefs.addListener(prefListener, FIXED_LANDSCAPE_MODE, ENABLE_TWOLINE_ALLAPPS_TOGGLE,
                 ALLAPPS_THEMED_ICONS, DRAWER_OPEN_KEYBOARD, SHOW_DESKTOP_LABELS,
-                SHOW_DRAWER_LABELS, SHOW_HOTSEAT_QSB, WORKSPACE_ITEMS_LABEL_HIDDEN);
+                SHOW_DRAWER_LABELS, SHOW_HOTSEAT_QSB, WORKSPACE_ITEMS_LABEL_HIDDEN,
+                LauncherPrefsExt.HOTSEAT_SEARCH_BAR, LauncherPrefsExt.HOTSEAT_SEARCH_PROVIDER,
+                LauncherPrefsExt.WORKSPACE_SHOW_DOCK);
         mWorkspaceDisplayPrefs.addChangeListener(prefs, prefListener);
         mAllAppsDisplayPrefs.addChangeListener(prefs, prefListener);
         mWorkspaceWidgetPrefs.addChangeListener(prefs, prefListener);
@@ -345,7 +350,10 @@ public class InvariantDeviceProfile {
             prefs.removeListener(prefListener,
                     FIXED_LANDSCAPE_MODE, ENABLE_TWOLINE_ALLAPPS_TOGGLE, ALLAPPS_THEMED_ICONS,
                     DRAWER_OPEN_KEYBOARD, SHOW_DESKTOP_LABELS, SHOW_DRAWER_LABELS,
-                    SHOW_HOTSEAT_QSB, WORKSPACE_ITEMS_LABEL_HIDDEN);
+                    SHOW_HOTSEAT_QSB, WORKSPACE_ITEMS_LABEL_HIDDEN,
+                    LauncherPrefsExt.HOTSEAT_SEARCH_BAR,
+                    LauncherPrefsExt.HOTSEAT_SEARCH_PROVIDER,
+                    LauncherPrefsExt.WORKSPACE_SHOW_DOCK);
             mWorkspaceDisplayPrefs.removeChangeListener(prefs, prefListener);
             mAllAppsDisplayPrefs.removeChangeListener(prefs, prefListener);
             mWorkspaceWidgetPrefs.removeChangeListener(prefs, prefListener);
